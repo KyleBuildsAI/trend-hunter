@@ -53,7 +53,7 @@ class HackerNewsCollector(Collector):
                 keyword_signals = await self._search_stories(client, keyword)
                 signals.extend(keyword_signals)
 
-            # Fetch "Show HN" posts specifically — these are project launches
+            # Fetch "Show HN" posts specifically - these are project launches
             show_hn = await self._search_stories(client, "Show HN", tag="show_hn")
             signals.extend(show_hn)
 

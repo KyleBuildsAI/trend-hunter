@@ -1,5 +1,5 @@
 """
-Trend Hunter — AI-powered trend detection agent for developer communities.
+Trend Hunter - AI-powered trend detection agent for developer communities.
 
 Monitors GitHub Trending, Hacker News, Reddit, Product Hunt, and Dev.to
 to identify trending topics and generate project ideas with viral potential.

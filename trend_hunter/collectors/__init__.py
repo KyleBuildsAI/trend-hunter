@@ -1,5 +1,5 @@
 """
-Collector registry — imports and exposes all data source collectors.
+Collector registry - imports and exposes all data source collectors.
 
 Each collector implements the abstract Collector interface and produces
 a list of RawSignal objects from its respective platform.
