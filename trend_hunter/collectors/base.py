@@ -40,7 +40,7 @@ class EngagementMetrics:
 
     @property
     def discussion_ratio(self) -> float:
-        """Ratio of comments to total positive signals - higher means deeper discussion."""
+        """Ratio of comments to total positive signals — higher means deeper discussion."""
         positive = max(self.upvotes + self.stars + self.shares, 1)
         return self.comments / positive
 

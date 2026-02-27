@@ -1,0 +1,87 @@
+# Trend Hunter Configuration
+# Copy to config.yaml and customize
+
+sources:
+  github:
+    enabled: true
+    api_key: ""  # Optional: GitHub personal access token
+    rate_limit: 0.5
+
+  hackernews:
+    enabled: true
+    rate_limit: 1.0
+
+  reddit:
+    enabled: true
+    api_key: ""      # Reddit app client ID
+    api_secret: ""   # Reddit app client secret
+    rate_limit: 0.5
+
+  producthunt:
+    enabled: true
+    api_key: ""  # Product Hunt developer token
+    rate_limit: 0.3
+
+  devto:
+    enabled: true
+    api_key: ""  # Dev.to API key (optional)
+    rate_limit: 1.0
+
+# Your developer profile for personalized scoring
+developer:
+  skills:
+    - python
+    - typescript
+    - react
+    - fastapi
+  interests:
+    - ai
+    - devtools
+    - automation
+    - self-hosted
+  portfolio_gaps:
+    - mobile
+    - rust
+    - blockchain
+  experience_level: intermediate  # beginner, intermediate, advanced
+  preferred_complexity: medium     # low, medium, high
+
+# Scoring weights (must sum to 1.0)
+scoring:
+  growth_rate: 0.25
+  cross_platform: 0.20
+  novelty: 0.20
+  engagement_depth: 0.15
+  profile_match: 0.20
+
+# AI idea generation
+ai:
+  provider: template  # openai, anthropic, or template (no API key needed)
+  model: gpt-4o-mini
+  api_key: ""
+  temperature: 0.8
+  ideas_per_trend: 2
+
+# Schedule (for continuous monitoring)
+schedule:
+  collection_interval_minutes: 60
+  analysis_interval_hours: 6
+  report_day: monday
+  report_hour: 8
+
+# Notifications (optional)
+notifications:
+  enabled: false
+  smtp_host: smtp.gmail.com
+  smtp_port: 587
+
+# Dashboard
+dashboard:
+  host: 0.0.0.0
+  port: 8888
+
+# Storage
+database_path: data/trend_hunter.db
+data_dir: data
+templates_dir: templates
+log_level: INFO

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trend Hunter Dashboard</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; }
+
+  .header { background: #161b22; border-bottom: 1px solid #30363d; padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; }
+  .header h1 { font-size: 1.5rem; color: #58a6ff; }
+  .header .actions { display: flex; gap: .5rem; }
+  .btn { padding: .5rem 1rem; border-radius: 6px; border: 1px solid #30363d; background: #21262d; color: #e6edf3; cursor: pointer; font-size: .85rem; }
+  .btn:hover { background: #30363d; }
+  .btn-primary { background: #238636; border-color: #238636; }
+  .btn-primary:hover { background: #2ea043; }
+
+  .stats-bar { display: flex; gap: 1rem; padding: 1.5rem 2rem; background: #0d1117; }
+  .stat-card { flex: 1; background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 1rem; text-align: center; }
+  .stat-value { font-size: 2rem; font-weight: 700; color: #58a6ff; }
+  .stat-label { font-size: .8rem; color: #8b949e; text-transform: uppercase; letter-spacing: .05em; }
+
+  .content { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding: 0 2rem 2rem; }
+  .panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px; overflow: hidden; }
+  .panel-header { padding: 1rem; border-bottom: 1px solid #21262d; display: flex; justify-content: space-between; align-items: center; }
+  .panel-header h2 { font-size: 1rem; color: #79c0ff; }
+  .panel-body { padding: 0; max-height: 500px; overflow-y: auto; }
+
+  .trend-item { padding: .75rem 1rem; border-bottom: 1px solid #21262d; display: flex; align-items: center; gap: .75rem; }
+  .trend-item:hover { background: #1c2128; }
+  .trend-rank { font-size: 1.25rem; font-weight: 700; color: #8b949e; width: 2rem; text-align: center; }
+  .trend-info { flex: 1; min-width: 0; }
+  .trend-name { font-size: .9rem; font-weight: 600; color: #e6edf3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .trend-meta { font-size: .75rem; color: #8b949e; margin-top: .2rem; }
+  .trend-score { font-weight: 700; padding: .25rem .5rem; border-radius: 4px; font-size: .85rem; }
+  .score-high { background: #238636; color: white; }
+  .score-med { background: #9e6a03; color: white; }
+  .score-low { background: #30363d; color: #8b949e; }
+
+  .idea-item { padding: .75rem 1rem; border-bottom: 1px solid #21262d; }
+  .idea-item:hover { background: #1c2128; }
+  .idea-name { font-weight: 600; color: #d2a8ff; font-size: .9rem; }
+  .idea-tagline { font-size: .8rem; color: #7ee787; margin-top: .2rem; }
+  .idea-stack { font-size: .75rem; color: #8b949e; margin-top: .25rem; }
+
+  .source-tag { display: inline-block; font-size: .7rem; padding: .1rem .4rem; border-radius: 3px; background: #30363d; color: #8b949e; margin-right: .25rem; }
+
+  @media (max-width: 768px) { .content { grid-template-columns: 1fr; } .stats-bar { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Trend Hunter</h1>
+  <div class="actions">
+    <button class="btn" onclick="loadData()">Refresh</button>
+    <button class="btn btn-primary" onclick="runAnalysis()">Run Analysis</button>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-card"><div class="stat-value" id="stat-signals">{{total_signals}}</div><div class="stat-label">Signals</div></div>
+  <div class="stat-card"><div class="stat-value" id="stat-trends">{{total_trends}}</div><div class="stat-label">Trends</div></div>
+  <div class="stat-card"><div class="stat-value" id="stat-ideas">{{total_ideas}}</div><div class="stat-label">Ideas</div></div>
+</div>
+
+<div class="content">
+  <div class="panel">
+    <div class="panel-header"><h2>Top Trends</h2></div>
+    <div class="panel-body" id="trends-list">
+      <div class="trend-item"><span class="trend-meta">Loading...</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h2>Project Ideas</h2></div>
+    <div class="panel-body" id="ideas-list">
+      <div class="idea-item"><span class="idea-tagline">Loading...</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+async function loadData() {
+  try {
+    const [statsRes, trendsRes, ideasRes] = await Promise.all([
+      fetch('/api/stats'), fetch('/api/trends'), fetch('/api/ideas')
+    ]);
+    const stats = await statsRes.json();
+    const trends = await trendsRes.json();
+    const ideas = await ideasRes.json();
+
+    document.getElementById('stat-signals').textContent = stats.total_signals;
+    document.getElementById('stat-trends').textContent = stats.total_trends;
+    document.getElementById('stat-ideas').textContent = stats.total_ideas;
+
+    const trendsList = document.getElementById('trends-list');
+    trendsList.innerHTML = trends.map((t, i) => {
+      const vs = t.viral_score || 0;
+      const cls = vs > 70 ? 'score-high' : vs > 40 ? 'score-med' : 'score-low';
+      const sources = (t.sources || '').replace(/[\[\]"]/g, '').split(',').map(s =>
+        `<span class="source-tag">${s.trim()}</span>`
+      ).join('');
+      return `<div class="trend-item">
+        <div class="trend-rank">${i + 1}</div>
+        <div class="trend-info">
+          <div class="trend-name">${t.name}</div>
+          <div class="trend-meta">${sources} ${t.signal_count || 0} signals</div>
+        </div>
+        <div class="trend-score ${cls}">${vs.toFixed(1)}</div>
+      </div>`;
+    }).join('') || '<div class="trend-item"><span class="trend-meta">No trends yet. Run analysis first.</span></div>';
+
+    const ideasList = document.getElementById('ideas-list');
+    ideasList.innerHTML = ideas.map(idea => {
+      const stack = idea.tech_stack ? JSON.parse(idea.tech_stack).join(', ') : '';
+      return `<div class="idea-item">
+        <div class="idea-name">${idea.name}</div>
+        <div class="idea-tagline">${idea.tagline || ''}</div>
+        <div class="idea-stack">${stack} | ${idea.complexity || 'medium'}</div>
+      </div>`;
+    }).join('') || '<div class="idea-item"><span class="idea-tagline">No ideas yet.</span></div>';
+  } catch (err) {
+    console.error('Failed to load data:', err);
+  }
+}
+
+async function runAnalysis() {
+  alert('Run: python -m trend_hunter analyze');
+}
+
+loadData();
+setInterval(loadData, 60000);
+</script>
+</body>
+</html>
